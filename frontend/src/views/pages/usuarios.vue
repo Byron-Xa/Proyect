@@ -5,6 +5,7 @@ import { useNotificationStore } from '../../stores/toastNotify'
 import api from '../../api/axios'
 import confirModal from '../../components/confirModal.vue'
 import userModal from '../../components/userModal.vue'
+import { setupLucide } from '../../assets/js/lucide'
 import { puedeVer, puedeCrear, puedeEditar, puedeEliminar } from '../../helper/permisos'
 
 const auth = useAuthStore();
@@ -30,6 +31,7 @@ async function getUsuarios() {
 
 onMounted(async () => {
     await getUsuarios();
+    setupLucide()
 })
 
 async function crearUsuario(data){
@@ -82,15 +84,15 @@ async function confirmarEliminar(){
   }
 }
 
-const usersFiltrados = computed(() => {
-  if (!search.value) return usuarios.value;
+const usuariosVisibles = computed(() => { return usuarios.value.filter(u => Number(u.id) !== Number(auth.user?.id) && Number(u.id) !== 1 )})
 
-   return usuarios.value.filter(user =>
-    user.username.toLowerCase().includes(search.value.toLowerCase()));
+const usersFiltrados = computed(() => {
+  const texto = search.value.trim().toLowerCase()
+  return usuariosVisibles.value.filter(user => user.username.toLowerCase().includes(texto))
 })
 
 const totalPaginas = computed(() => {
-  return Math.ceil(usuarios.value.length / itemsPorPagina);
+  return Math.ceil(usersFiltrados.value.length / itemsPorPagina);
 })
 
 const usuariosPaginados = computed(() => {
@@ -130,7 +132,7 @@ const usuariosPaginados = computed(() => {
       <!-- Contador -->
       <div class="table-header px-5 py-3 flex items-center justify-between border-b">
         <span class="text-xs font-medium uppercase tracking-widest" style="color:#55526a;">
-          Total: {{ usuarios.length }} usuarios
+          Total: {{ usersFiltrados.length }} usuarios
         </span>
         <span class="text-xs" style="color:#3e3c52;">Mostrando {{ usersFiltrados.length ? 1 : 0 }} – 1 de {{ usuarios.length }}</span>
       </div>
@@ -185,7 +187,7 @@ const usuariosPaginados = computed(() => {
 
     </div>
     <confirModal v-if="confirmVisible" message="¿Seguro que deseas eliminar este usuario?" @cancel="confirmVisible = false" @confirm="confirmarEliminar"/>
-    <userModal v-if="modalVisible" :user="usuarioSeleccionado" @close="() => { modalVisible = false; usuarioSeleccionado = null }" @save="crearUsuario" @update="actualizarUsuario"/>
+    <userModal v-if="modalVisible" :user="usuarioSeleccionado" :current-role="auth.user.rolusuario" @close="() => { modalVisible = false; usuarioSeleccionado = null }" @save="crearUsuario" @update="actualizarUsuario"/>
   </div>
 </template>
 <style scoped>

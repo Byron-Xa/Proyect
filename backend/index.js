@@ -49,6 +49,7 @@ const comprasRoutes = require('./routes/comprasRoutes');
 const ventasRoutes = require('./routes/ventasRoutes');
 const reportesRoutes = require('./routes/reportesRoutes');
 const stockRoutes = require('./routes/stockRoutes');
+const sucursalRoutes = require('./routes/sucursalRoutes');
 
 app.use('/api', authRoutes);
 app.use('/api/roles', rolRoutes);
@@ -66,6 +67,7 @@ app.use('/api/compras', comprasRoutes);
 app.use('/api/ventas', ventasRoutes);
 app.use('/api/reportes', reportesRoutes);
 app.use('/api/stock', stockRoutes);
+app.use('/api/sucursal', sucursalRoutes);
 
 
 const server = http.createServer(app);

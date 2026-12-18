@@ -1,6 +1,7 @@
+
 const db = require('../db/db');
 
-const checkRole = (rutaPermitida) => {
+const checkRole = (...rutasPermitidas) => {
     return async (req, res, next) => {
         try {
             const user = req.user;
@@ -10,22 +11,17 @@ const checkRole = (rutaPermitida) => {
                 return next();
             }
 
-            const query = `
-                SELECT p.id
-                FROM permisos p
-                JOIN submenus s ON p.submenu_id = s.id
-                WHERE p.rol_id = ?
-                AND s.ruta = ?
-                AND p.puede_ver = 1
-            `;
+            const placeholders = rutasPermitidas.map(() => '?').join(',');
+
+            const query = `SELECT p.id FROM permisos p JOIN submenus s ON p.submenu_id = s.id WHERE p.rol_id = ? AND s.ruta IN (${placeholders}) AND p.puede_ver = 1 LIMIT 1`;
 
             const [rows] = await db.query(query, [
                 user.rol_id,
-                rutaPermitida
+                ...rutasPermitidas
             ]);
 
             if (rows.length === 0) {
-                return res.status(401).json({
+                return res.status(403).json({
                     message: 'No tienes permisos'
                 });
             }
@@ -34,6 +30,7 @@ const checkRole = (rutaPermitida) => {
 
         } catch (error) {
             console.error(error);
+
             res.status(500).json({
                 message: 'Error en permisos'
             });

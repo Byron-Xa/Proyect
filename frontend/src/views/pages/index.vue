@@ -5,10 +5,11 @@ import api from '../../api/axios'
 import { setupLucide } from '../../assets/js/lucide'
 import { formatearFecha } from '../../helper/fechaHelper'
 import { Chart, registerables } from 'chart.js'
+import { useAuthStore } from '../../stores/auth'
 Chart.register(...registerables)
 
 const notif = useNotificationStore()
-
+const auth = useAuthStore()
 const resumen       = ref({})
 const ventasPorMes  = ref([])
 const comprasPorMes = ref([])

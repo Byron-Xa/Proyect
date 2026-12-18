@@ -8,7 +8,7 @@ const props = defineProps ({
     user: {type: Object, required: true},
 })
 
-const emit = defineEmits([close]);
+const emit = defineEmits(['close']);
 
 const iniciales = computed(() =>
     `${props.user.nombre?.[0] ?? ''}${props.user.apellido?.[0] ?? ''}`.toUpperCase()

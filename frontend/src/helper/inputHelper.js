@@ -15,30 +15,42 @@ export const soloNumeroDecimal = (value) => {
   return value;
 };
 
-export const codigospais = [
-  { codigo: "+593", pais: "Ecuador", longitud: 9 },
-  { codigo: "+57", pais: "Colombia", longitud: 10 },
-  { codigo: "+51", pais: "Peru", longitud: 9 },
-  { codigo: "+52", pais: "Mexico", longitud: 10 },
-  { codigo: "+56", pais: "Chile", longitud: 9 },
-];
+const CODIGO_ECUADOR = "+593";
 
+// Solo dígitos, máximo 10 (0997712345)
 export const soloTelefono = (value) => {
-  return value.replace(/\D/g, "").slice(0, 10);
+  return String(value ?? "").replace(/\D/g, "").slice(0, 10);
 };
-export const validarTelefono = (codigo, numero) => {
-  const pais = codigospais.find((p) => p.codigo === codigo);
 
-  if (!pais) {
-    return { valid: false, message: "Codigo de pais no válido" };
-  }
+// Quita el 0 inicial: 0997712345 -> 997712345
+const limpiarNumero = (numero) => {
+  const digitos = String(numero ?? "").replace(/\D/g, "");
+  return digitos.startsWith("0") ? digitos.slice(1) : digitos;
+};
 
-  const soloDigitos = numero.replace(/\D/g, "");
-  if (soloDigitos.length !== pais.longitud) {
-    return {
-      valido: false,
-      message: "El número de teléfono no es válido",
-    };
+// Celular: 9 dígitos y empieza con 9 (ej. 997712345)
+// Convencional: 8 dígitos y empieza con 2 a 7 (ej. 32345678)
+export const validarTelefono = (numero) => {
+  const n = limpiarNumero(numero);
+
+  const esCelular = /^9\d{8}$/.test(n);
+  const esConvencional = /^[2-7]\d{7}$/.test(n);
+
+  if (!esCelular && !esConvencional) {
+    return { valid: false, message: "Ingrese un teléfono válido de Ecuador" };
   }
   return { valid: true, message: "Teléfono válido" };
+};
+
+// '0997712345' -> '+593997712345'
+export const normalizarTelefono = (numero) => {
+  return `${CODIGO_ECUADOR}${limpiarNumero(numero)}`;
+};
+
+// '+593997712345' -> '997712345' (para mostrar al editar)
+export const separarTelefono = (completo) => {
+  const texto = String(completo ?? "");
+  return texto.startsWith(CODIGO_ECUADOR)
+    ? texto.slice(CODIGO_ECUADOR.length)
+    : texto.replace(/\D/g, "");
 };

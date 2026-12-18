@@ -75,9 +75,9 @@ if (user.rol_id === 1) {
 
     permisos = rows;
 }
-        const token = jwt.sign({ id: user.id, username:user.username, rol:user.rol, rolid: user.rol_id, version:user.token_version }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        const token = jwt.sign({ id: user.id, username:user.username, rol:user.rol, rolid: user.rol_id, version:user.token_version, direccion:user.direccion, sucursal:user.sucursal, sucursal_id:user.sucursal_id, }, process.env.JWT_SECRET, { expiresIn: '1h' });
 
-        res.status(200).json({token, user: { rolid: user.rol_id, username: user.username, rolusuario: user.rol, color: user.color}, menus, permisos});
+        res.status(200).json({token, user: { id: user.id, rolid: user.rol_id, username: user.username, rolusuario: user.rol, color: user.color, direccion: user.direccion, sucursal: user.sucursal, sucursal_id: user.sucursal_id}, menus, permisos});
     } catch (error) {
         console.error('Error al autenticar:', error);
         res.status(500).json({ message: 'Error al autenticar' });

@@ -20,6 +20,7 @@ import cambiarContraseña from '@/views/pages/cambiarContraseña.vue'
 import datosPersonales from '@/views/pages/datosPersonales.vue'
 import informacionPersonal from '@/views/pages/informacionDeLaCuenta.vue'
 import usuariosMultiples from '@/views/pages/usuariosMultiples.vue'
+import sucursales from '@/views/pages/sucursales.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -106,6 +107,10 @@ const router = createRouter({
         {
           path: '/users',
           component: usuariosMultiples,
+        },
+        {
+          path: '/sucursal',
+          component: sucursales,
         }
       ]
     },

@@ -49,9 +49,14 @@ exports.createUser = async (req, res) => {
 
         const { email, nombre, apellido, username, password, rol_id, activo } = req.body;
 
+        const rolActual = Number(req.user.rolid);
+        const rolNuevo = Number(rol_id);
+
         if (!nombre || !apellido || !email || !username || !password || !rol_id || !activo) {
             return res.status(400).json({ message: 'Faltan datos' });
         }
+
+        let sucursal_id = null;
 
         const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -59,9 +64,41 @@ exports.createUser = async (req, res) => {
             return res.status(400).json({message: 'Correo electronico invalido'})
         }
 
+        if (rolNuevo === 1) {
+            return res.status(403).json({ message: 'No puedes asignar el rol SUPERADMIN' });
+        }
+
+        if (rolActual === 6 && rolNuevo === 6) {
+            return res.status(403).json({ message: 'No puedes crear otro GERENTE GENERAL' });
+        }
+
+        if (rolActual === 7 && [6, 7].includes(rolNuevo)) {
+            return res.status(403).json({ message: 'No tienes permiso para asignar este rol' });
+        }
+
+        if (rolNuevo === 6) {
+            sucursal_id = null;
+        }
+
+        else if ([1, 6].includes(rolActual)) {
+            sucursal_id = Number(req.body.sucursal_id);
+
+            if (!Number.isInteger(sucursal_id) || sucursal_id <= 0) {
+                return res.status(400).json({ message: 'Debes asignar una sucursal válida' });
+            }
+        }
+
+        else {
+            sucursal_id = Number(req.user.sucursal_id);
+
+            if (!Number.isInteger(sucursal_id) || sucursal_id <= 0) {
+                return res.status(403).json({ message: 'No tienes una sucursal asignada' });
+            }
+        }
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        await userModel.createUser({ nombre, apellido, email, username, password: hashedPassword, rol_id, activo });
+        await userModel.createUser({ nombre, apellido, email, username, password: hashedPassword, rol_id, activo, sucursal_id });
         await userModel.invalidateTokensByRol(rol_id);
 
         res.status(201).json({ message: 'Usuario creado' });
@@ -76,6 +113,9 @@ exports.updateUser = async (req, res) => {
         const { id } = req.params;
         const { nombre, apellido, email, username, password, rol_id, activo } = req.body;
 
+        const rolActual = Number(req.user.rolid);
+        const rolNuevo = Number(rol_id);
+
         if (!nombre || !apellido || !email || !username || !rol_id || !activo){
             return res.status(400).json({message: 'Falta campos'})
         }
@@ -87,21 +127,62 @@ exports.updateUser = async (req, res) => {
             return res.status(400).json({message: 'Correo electronico invalido'})
         }
 
+        if (rolNuevo === 1) {
+            return res.status(403).json({
+                message: 'No puedes asignar el rol SUPERADMIN'
+            });
+        }
+
+        if (rolNuevo === 1) {
+            return res.status(403).json({
+                message: 'No puedes asignar el rol SUPERADMIN'
+            });
+        }
+
+        if (rolActual === 6 && rolNuevo === 6) {
+            return res.status(403).json({
+                message: 'No puedes asignar el rol GERENTE GENERAL'
+            });
+        }
+
+        if (rolActual === 7 && [6, 7].includes(rolNuevo)) {
+            return res.status(403).json({
+                message: 'No tienes permiso para asignar este rol'
+            });
+        }
+
+        let sucursal_id = null;
+
+        if (rolNuevo === 6) {
+            sucursal_id = null;
+        }
+
+        else if ([1, 6].includes(rolActual)) {
+            sucursal_id = Number(req.body.sucursal_id);
+
+            if (!Number.isInteger(sucursal_id) || sucursal_id <= 0) {
+                return res.status(400).json({
+                    message: 'Debes asignar una sucursal válida'
+                });
+            }
+        }
+        // GERENTE SUCURSAL y otros roles heredan su sucursal
+        else {
+            sucursal_id = Number(req.body.sucursal_id);
+            if (!Number.isInteger(sucursal_id) || sucursal_id <= 0) {
+                return res.status(403).json({
+                    message: 'No tienes una sucursal asignada'
+                });
+            }
+        }
+
         let hashedPassword = null;
 
         if (password && password.trim() !== '') {
             hashedPassword = await bcrypt.hash(password, 10);
         }
 
-        await userModel.updateUser(id, {
-            nombre,
-            apellido,
-            email,
-            username,
-            password: hashedPassword,
-            rol_id,
-            activo
-        });
+        const result = await userModel.updateUser(id, { nombre, apellido, email, username, password: hashedPassword, rol_id, activo, sucursal_id });
 
         if (result.affectedRows === 0) {
             return res.status(404).json({message: 'Usuario no encontrado'})

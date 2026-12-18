@@ -21,7 +21,7 @@ const verifyToken = async (req, res, next) => {
             return res.status(401).json({message: 'Token incompleto o invalido'});
         }
         
-        const [rows] = await db.query('SELECT id, rol_id, activo, token_version FROM usuarios WHERE id = ? LIMIT 1', [decoded.id]);
+        const [rows] = await db.query('SELECT id, nombre, apellido, username, email, rol_id, sucursal_id, activo, token_version FROM usuarios WHERE id = ? LIMIT 1', [decoded.id]);
         
         if (rows.length === 0) {
             return res.status(401).json({ message: 'Usuario no valido' });
@@ -36,7 +36,7 @@ const verifyToken = async (req, res, next) => {
         if (Number(decoded.version) !== Number(user.token_version)) {
             return res.status(401).json({ message: 'Session revocada. Inicie session nuevamente' });
         }
-        req.user = { ...decoded, id:user.id, username:user.username, email:user.email, rol_id:user.rol_id };
+        req.user = {id:user.id, nombre:user.nombre, apellido:user.apellido, username:user.username, email:user.email, rol_id:user.rol_id, sucursal_id:user.sucursal_id, token_version:user.token_version};
         next();
     } catch (error) {
         if (error.name === 'TokenExpiredError')

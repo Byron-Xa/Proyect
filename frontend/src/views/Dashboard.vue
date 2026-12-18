@@ -58,7 +58,14 @@ onMounted(() => connectSocket(auth.token))
                 <div class="brand-icon">
                     <i data-lucide="shopping-bag"></i>
                 </div>
-                <span class="brand-name" v-show="!collapsed">Velour</span>
+                <span class="brand-name" v-show="!collapsed">
+                    <template v-if="[1,6].includes(Number(auth.user?.rolid))">
+                        Administracion General
+                    </template>
+                    <template v-else>
+                        {{auth.user?.direccion || 'Sin dirección asignada'  }}
+                    </template>
+                </span>
             </div>
 
             <!-- User card -->

@@ -23,6 +23,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     res => res,
     err => {
+
+        if (!err.response) {
+            // Sin respuesta: servidor caído, CORS o red
+            return Promise.reject(err)
+        }
+        
         if (err.response.status === 401) {
             const auth = useAuthStore();
 
